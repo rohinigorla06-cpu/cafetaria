@@ -17,7 +17,7 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/api/*": {"origins": ["http://localhost:5173", "http://127.0.0.1:5173"]}}, supports_credentials=True)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "data", "cafetaria.db")
@@ -25,6 +25,11 @@ DB_PATH = os.path.join(BASE_DIR, "data", "cafetaria.db")
 WAIT_UNAVAILABLE_ORDER = "Order wait unavailable."
 WAIT_UNAVAILABLE_PICKUP = "Pickup wait unavailable."
 SEATING_NOT_RECENTLY = "Seating not recently checked."
+
+
+@app.route("/", methods=["GET"])
+def root():
+    return jsonify({"status": "ok", "message": "Smart Campus Cafeteria API"})
 
 # ---------------------------------------------------------------------------
 # Database initialization
