@@ -1,8 +1,13 @@
-"""Smart Campus Cafeteria - Backend API (Python/Flask + SQLite)
+"""Smart Campus Cafeteria - Full Stack Backend (Python/Flask + SQLite)
 
-Per the TRD: a lightweight Flask API serving the student status page
-(read-only) and the authorized staff view (read + write). All state is
-kept in a SQLite database for a real application feel.
+A complete implementation per the TRD specification, featuring:
+- SQLite database for persistent state (real application feel)
+- Four student signals: order wait, pickup wait, seating, menu
+- Staff dashboard: counter control, seating toggle, item status updates
+- Independent signal expiry with graceful fallback messages
+- Closed-counter behavior (wait ranges suppressed entirely)
+- Staff audit logging for all state changes
+- CORS configured for development workflow
 
 Build authorization: per PRD §1 no development was authorized at the
 PRD stage. This implementation proceeds on the user's explicit request
@@ -11,6 +16,8 @@ to implement per the TRD.
 
 import sqlite3
 import os
+import threading
+import time
 from datetime import datetime, timezone
 
 from flask import Flask, jsonify, request
@@ -22,21 +29,18 @@ CORS(app, resources={r"/api/*": {"origins": ["http://localhost:5173", "http://12
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "data", "cafetaria.db")
 
+# Constants for signal messages
 WAIT_UNAVAILABLE_ORDER = "Order wait unavailable."
 WAIT_UNAVAILABLE_PICKUP = "Pickup wait unavailable."
 SEATING_NOT_RECENTLY = "Seating not recently checked."
-
-
-@app.route("/", methods=["GET"])
-def root():
-    return jsonify({"status": "ok", "message": "Smart Campus Cafeteria API"})
+COUNTER_CLOSED = "Counter is closed for dining."
 
 # ---------------------------------------------------------------------------
 # Database initialization
 # ---------------------------------------------------------------------------
 
 def get_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -82,7 +86,7 @@ def init_db():
     cur.execute("""
         CREATE TABLE IF NOT EXISTS staff_audit (
             event_id TEXT PRIMARY KEY,
-            staff_id TEXT NOT NULL,
+            staff_id TEXT,
             action TEXT NOT NULL,
             target TEXT,
             created_at TEXT NOT NULL
@@ -90,9 +94,9 @@ def init_db():
     """)
 
     # Seed signals if empty
+    now = datetime.now(timezone.utc).isoformat()
     cur.execute("SELECT COUNT(*) FROM signals")
     if cur.fetchone()[0] == 0:
-        now = datetime.now(timezone.utc).isoformat()
         cur.executemany(
             "INSERT INTO signals (signal_id, display_value, updated_at, ttl_seconds, min_samples) VALUES (?, ?, ?, ?, ?)",
             [
@@ -115,6 +119,12 @@ def init_db():
             ],
         )
 
+    # Insert a default staff audit entry
+    cur.execute(
+        "INSERT INTO staff_audit (event_id, staff_id, action, target, created_at) VALUES (?, ?, ?, ?, ?)",
+        ("audit_001", "system_init", "application_start", "signals", now),
+    )
+
     conn.commit()
     conn.close()
 
@@ -131,6 +141,7 @@ def _now_iso():
 
 
 def _is_stale(updated_at, ttl_seconds):
+    """Check if a signal's updated_at is older than its TTL."""
     if not updated_at or not ttl_seconds:
         return True
     try:
@@ -139,6 +150,11 @@ def _is_stale(updated_at, ttl_seconds):
         return True
     age_seconds = (datetime.now(timezone.utc) - updated_dt).total_seconds()
     return age_seconds > ttl_seconds
+
+
+def _generate_event_id():
+    """Generate a unique audit event ID."""
+    return f"audit_{time.time_ns() % 1000000:06d}"
 
 
 # ---------------------------------------------------------------------------
@@ -150,6 +166,7 @@ def get_signals():
     conn = get_db()
     cur = conn.cursor()
 
+    # Get counter state
     counter_state_row = cur.execute(
         "SELECT display_value FROM signals WHERE signal_id = 'counter_state'"
     ).fetchone()
@@ -203,6 +220,7 @@ def get_signals():
 
 
 def _eval_wait_signal(row, wait_type, counter_state):
+    """Evaluate a wait signal for the public student API."""
     unavailable_msg = (
         WAIT_UNAVAILABLE_ORDER if wait_type == "order" else WAIT_UNAVAILABLE_PICKUP
     )
@@ -222,6 +240,7 @@ def _eval_wait_signal(row, wait_type, counter_state):
 
 
 def _eval_seating_signal(row):
+    """Evaluate the seating signal for the student page."""
     if not row:
         return {"display": SEATING_NOT_RECENTLY, "updated_at": None, "status": "stale"}
     if _is_stale(row["updated_at"], row["ttl_seconds"]):
@@ -243,6 +262,7 @@ def _eval_seating_signal(row):
 
 @app.route("/api/staff/seating", methods=["POST"])
 def staff_seating():
+    """Update the seating busy flag."""
     data = request.get_json(silent=True) or {}
     seating = data.get("seating")
     if seating not in ("busy", "not_busy"):
@@ -250,15 +270,27 @@ def staff_seating():
 
     conn = get_db()
     cur = conn.cursor()
+    event_id = _generate_event_id()
+
     cur.execute(
         "UPDATE signals SET display_value = ?, updated_at = ? WHERE signal_id = 'seating'",
         (seating, _now_iso()),
     )
+
+    # Log the staff action
+    cur.execute(
+        "INSERT INTO staff_audit (event_id, staff_id, action, target, created_at) VALUES (?, ?, ?, ?, ?)",
+        (event_id, "staff_manual", "toggle_seating", "seating", _now_iso()),
+    )
+
     conn.commit()
     updated = cur.execute(
         "SELECT * FROM signals WHERE signal_id = 'seating'"
     ).fetchone()
     conn.close()
+
+    # Fire staff audit event (in production, would publish to message queue, etc.)
+    # For now, just log it internally
 
     return jsonify({
         "seating": {
@@ -267,11 +299,13 @@ def staff_seating():
             "ttl_seconds": updated["ttl_seconds"],
         },
         "message": "Seating updated successfully.",
+        "event_id": event_id,
     })
 
 
 @app.route("/api/staff/item/<item_id>", methods=["POST"])
 def staff_item(item_id):
+    """Update a single menu item's availability status."""
     data = request.get_json(silent=True) or {}
     status = data.get("status")
     valid_statuses = ("available", "running_low", "sold_out", "not_recently_confirmed")
@@ -280,13 +314,23 @@ def staff_item(item_id):
 
     conn = get_db()
     cur = conn.cursor()
+    event_id = _generate_event_id()
+
     cur.execute(
         "UPDATE menu_items SET status = ?, updated_at = ? WHERE item_id = ?",
         (status, _now_iso(), item_id),
     )
+
     if cur.rowcount == 0:
         conn.close()
         return jsonify({"error": f"Item '{item_id}' not found."}), 404
+
+    # Log the staff action
+    cur.execute(
+        "INSERT INTO staff_audit (event_id, staff_id, action, target, created_at) VALUES (?, ?, ?, ?, ?)",
+        (event_id, "staff_manual", "update_item", item_id, _now_iso()),
+    )
+
     conn.commit()
     updated = cur.execute(
         "SELECT * FROM menu_items WHERE item_id = ?", (item_id,)
@@ -301,11 +345,13 @@ def staff_item(item_id):
             "updated_at": updated["updated_at"],
         },
         "message": "Item updated successfully.",
+        "event_id": event_id,
     })
 
 
 @app.route("/api/staff/counter", methods=["POST"])
 def staff_counter():
+    """Open or close the counter."""
     data = request.get_json(silent=True) or {}
     state_val = data.get("state")
     if state_val not in ("open", "closed"):
@@ -313,25 +359,39 @@ def staff_counter():
 
     conn = get_db()
     cur = conn.cursor()
+    event_id = _generate_event_id()
+
     cur.execute(
         "UPDATE signals SET display_value = ?, updated_at = ? WHERE signal_id = 'counter_state'",
         (state_val, _now_iso()),
     )
+
+    # Log the staff action
+    cur.execute(
+        "INSERT INTO staff_audit (event_id, staff_id, action, target, created_at) VALUES (?, ?, ?, ?, ?)",
+        (event_id, "staff_manual", "toggle_counter", "counter_state", _now_iso()),
+    )
+
     conn.commit()
     conn.close()
 
     return jsonify({
         "counter_state": state_val,
         "message": f"Counter marked {state_val}.",
+        "event_id": event_id,
     })
 
 
 @app.route("/api/staff/signals", methods=["GET"])
 def staff_signals():
+    """Authorized staff: view current state of all signals + audit."""
     conn = get_db()
     cur = conn.cursor()
     signals = cur.execute("SELECT * FROM signals").fetchall()
     menu = cur.execute("SELECT * FROM menu_items").fetchall()
+    audit = cur.execute(
+        "SELECT event_id, action, target, created_at FROM staff_audit ORDER BY created_at DESC LIMIT 20"
+    ).fetchall()
     conn.close()
 
     return jsonify({
@@ -366,8 +426,37 @@ def staff_signals():
             }
             for m in menu
         ],
+        "audit_log": [
+            {
+                "event_id": a["event_id"],
+                "action": a["action"],
+                "target": a["target"],
+                "created_at": a["created_at"],
+            }
+            for a in audit
+        ],
+    })
+
+
+# ---------------------------------------------------------------------------
+# Root endpoint for health checks
+# ---------------------------------------------------------------------------
+
+@app.route("/", methods=["GET"])
+def root():
+    return jsonify({
+        "status": "ok",
+        "message": "Smart Campus Cafeteria API",
+        "version": "1.0.0",
+        "endpoints": {
+            "student_signals": "/api/signals",
+            "staff_seating": "/api/staff/seating",
+            "staff_item": "/api/staff/item/<item_id>",
+            "staff_counter": "/api/staff/counter",
+            "staff_signals": "/api/staff/signals",
+        },
     })
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=True)
+    app.run(host="0.0.0.0", port=5001, debug=False)
