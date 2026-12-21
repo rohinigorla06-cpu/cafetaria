@@ -119,11 +119,13 @@ def init_db():
             ],
         )
 
-    # Insert a default staff audit entry
-    cur.execute(
-        "INSERT INTO staff_audit (event_id, staff_id, action, target, created_at) VALUES (?, ?, ?, ?, ?)",
-        ("audit_001", "system_init", "application_start", "signals", now),
-    )
+    # Insert a default staff audit entry only if none exists
+    cur.execute("SELECT COUNT(*) FROM staff_audit")
+    if cur.fetchone()[0] == 0:
+        cur.execute(
+            "INSERT INTO staff_audit (event_id, staff_id, action, target, created_at) VALUES (?, ?, ?, ?, ?)",
+            ("audit_001", "system_init", "application_start", "signals", now),
+        )
 
     conn.commit()
     conn.close()

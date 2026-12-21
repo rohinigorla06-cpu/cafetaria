@@ -1,3 +1,5 @@
+/* Smart Campus Cafeteria - Real World Color System
+   Warm, food-service-inspired palette with distinctive signals */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -6,99 +8,205 @@
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  background: #f5f7fa;
+  background: linear-gradient(135deg, #fdf2f2 0%, #faf0e6 100%);
   color: #1f2937;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
-#root {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  padding: 16px;
-}
-
+/* App container with subtle texture */
 .app {
   width: 100%;
-  max-width: 480px;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  margin: 24px auto;
+  animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-header {
-  background: #111827;
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Warm header with gradient */
+.header {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   color: #ffffff;
-  padding: 20px 24px;
-  border-radius: 12px 12px 0 0;
+  padding: 24px 20px;
   text-align: center;
 }
 
-header h1 {
+.header h1 {
   font-size: 1.25rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
 }
 
-header p {
-  font-size: 0.875rem;
-  color: #9ca3af;
+.header p {
+  font-size: 0.825rem;
+  opacity: 0.9;
   margin-top: 4px;
 }
 
+/* Tab navigation - replaces view switch */
+.tabs {
+  display: flex;
+  background: #f8fafc;
+  padding: 8px;
+  border-radius: 12px;
+  margin: 0 20px 20px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #6b7280;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin: 2px;
+}
+
+.tab-btn.active {
+  background: rgba(220, 38, 38, 0.15);
+  color: #dc2626;
+}
+
+.tab-btn:hover:not(.active) {
+  background: rgba(0, 0, 0, 0.04);
+  color: #374151;
+}
+
+/* Signal cards with distinct colors */
 .card {
   background: #ffffff;
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin-top: 12px;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 0 20px 20px;
+  position: relative;
+  overflow: hidden;
 }
 
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 16px 16px 0 0;
+}
+
+.card.order .card::before { background: linear-gradient(90deg, #f87171, #fca5a5); }
+.card.pickup .card::before { background: linear-gradient(90deg, #f6ad55, #fcd34d); }
+.card.seating .card::before { background: linear-gradient(90deg, #84cc16, #a3e635); }
+.card.menu .card::before { background: linear-gradient(90deg, #dc2626, #ea580c); }
+
 .card h2 {
-  font-size: 0.95rem;
-  font-weight: 700;
-  margin-bottom: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  margin-bottom: 12px;
 }
 
 .card .value {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   font-weight: 800;
-  color: #111827;
+  margin-bottom: 8px;
+  transition: color 0.3s ease;
 }
 
+/* Signal-specific value colors */
+.card.order .value { color: #dc2626; }
+.card.pickup .value { color: #f59e0b; }
+.card.seating .value { color: #16a34a; }
+.card.menu .value { color: #7f1d1d; }
+
 .card .meta {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #6b7280;
   margin-top: 6px;
 }
 
+/* Status badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge.available {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.badge.running_low {
+  background: #f59e0b;
+  color: #1f2937;
+}
+
+.badge.sold_out {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.badge.not_recently_confirmed {
+  background: #6b7280;
+  color: #ffffff;
+}
+
+/* Closed banner */
 .closed-banner {
   background: #fee2e2;
-  color: #991b1b;
   border: 1px solid #fecaca;
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin-top: 12px;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 0 20px 20px;
   text-align: center;
 }
 
 .closed-banner h2 {
   font-size: 1rem;
-  font-weight: 800;
-  margin-bottom: 4px;
+  font-weight: 700;
+  color: #991b1b;
+  margin-bottom: 6px;
 }
 
 .closed-banner p {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   color: #991b1b;
+  opacity: 0.9;
 }
 
+/* Menu items */
 .menu-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 0;
+  padding: 12px 0;
   border-bottom: 1px solid #f3f4f6;
 }
 
@@ -107,41 +215,164 @@ header p {
 }
 
 .menu-item .name {
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
+  color: #1f2937;
 }
 
 .menu-item .status {
-  font-size: 0.8rem;
-  font-weight: 700;
   padding: 4px 10px;
   border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.status.available { background: #d1f7dd; color: #059669; }
+.status.running_low { background: #fef3c7; color: #d97706; }
+.status.sold_out { background: #fee2e2; color: #b91c1c; }
+.status.not_recently_confirmed { background: #e5e7eb; color: #374151; }
+
+/* Staff panels */
+.staff-panel {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 0 20px 20px;
+}
+
+.staff-panel h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Counter controls */
+.counter-controls button {
+  width: 48%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 2px;
+  transition: all 0.2s ease;
+}
+
+.counter-controls .btn-primary {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
   color: #ffffff;
 }
 
-.status.available {
-  background: #16a34a;
-}
-.status.running_low {
-  background: #ca8a04;
-}
-.status.sold_out {
-  background: #dc2626;
-}
-.status.not_recently_confirmed {
-  background: #6b7280;
+.counter-controls .btn-secondary {
+  background: #f1f5f9;
+  color: #374151;
+  border: 1px solid #e2e8f0;
 }
 
-footer {
-  margin-top: 20px;
-  padding: 16px;
-  font-size: 0.75rem;
-  color: #6b7280;
+.counter-controls .btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.counter-controls .btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+/* Seating buttons */
+.seating-controls button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 4px 2px;
+  transition: all 0.2s ease;
+}
+
+.seating-controls .btn-busy {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+}
+
+.seating-controls .btn-not-busy {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.seating-controls .btn-busy:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.seating-controls .btn-not-busy:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Wait info */
+.wait-info .wait-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.wait-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.wait-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+
+.wait-val.fresh { background: #d1f7dd; color: #059669; }
+.wait-val.stale { background: #f3f4f6; color: #6b7280; }
+.wait-val.closed { background: #fee2e2; color: #991b1c; }
+
+/* Alerts */
+.alert {
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin: 12px 20px;
+  font-size: 0.85rem;
+}
+
+.alert.success {
+  background: #d1f7dd;
+  color: #059669;
+  border: 1px solid #bbf7d0;
+}
+
+.alert.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+/* Loading state */
+.loading {
   text-align: center;
-  line-height: 1.4;
+  padding: 40px 20px;
+  color: #6b7280;
 }
 
-.unavailable {
-  color: #6b7280;
-  font-style: italic;
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .app * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
