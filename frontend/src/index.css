@@ -91,7 +91,153 @@ body {
   color: #374151;
 }
 
-/* Signal cards with distinct colors */
+/* Student content container */
+.student-content {
+  margin: 0 20px 20px;
+}
+
+/* Tab navigation container */
+.view-switch {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+/* Header inner elements */
+.header-content {
+  margin-top: 8px;
+}
+
+.header-logo {
+  font-size: 0.8rem;
+  opacity: 0.9;
+  margin-bottom: 4px;
+  display: block;
+}
+
+.header-badge {
+  font-size: 0.7rem;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.15);
+  display: inline-block;
+}
+
+/* Menu item name */
+.name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* Status chip */
+.status {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* Staff panels */
+.staff-panel {
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 20px;
+  margin: 0 20px 20px;
+}
+
+.staff-panel h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+/* Counter controls */
+.counter-controls button {
+  width: 48%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 2px;
+  transition: all 0.2s ease;
+}
+
+.counter-controls .btn-primary {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+}
+
+.counter-controls .btn-secondary {
+  background: #f1f5f9;
+  color: #374151;
+  border: 1px solid #e2e8f0;
+}
+
+.counter-controls .btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.counter-controls .btn-secondary:hover {
+  background: #e2e8f0;
+}
+
+/* Seating buttons */
+.seating-controls button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 4px 2px;
+  transition: all 0.2s ease;
+}
+
+.seating-controls .btn-busy {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+}
+
+.seating-controls .btn-not-busy {
+  background: #10b981;
+  color: #ffffff;
+}
+
+.seating-controls .btn-busy:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.seating-controls .btn-not-busy:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* Wait info */
+.wait-info .wait-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.wait-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
 .card {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -112,10 +258,10 @@ body {
   border-radius: 16px 16px 0 0;
 }
 
-.card.order .card::before { background: linear-gradient(90deg, #f87171, #fca5a5); }
-.card.pickup .card::before { background: linear-gradient(90deg, #f6ad55, #fcd34d); }
-.card.seating .card::before { background: linear-gradient(90deg, #84cc16, #a3e635); }
-.card.menu .card::before { background: linear-gradient(90deg, #dc2626, #ea580c); }
+.card.order::before { background: linear-gradient(90deg, #f87171, #fca5a5); }
+.card.pickup::before { background: linear-gradient(90deg, #f6ad55, #fcd34d); }
+.card.seating::before { background: linear-gradient(90deg, #84cc16, #a3e635); }
+.card.menu::before { background: linear-gradient(90deg, #dc2626, #ea580c); }
 
 .card h2 {
   font-size: 0.875rem;
@@ -232,115 +378,73 @@ body {
 .status.sold_out { background: #fee2e2; color: #b91c1c; }
 .status.not_recently_confirmed { background: #e5e7eb; color: #374151; }
 
-/* Staff panels */
-.staff-panel {
-  background: #f8fafc;
-  border-radius: 16px;
-  padding: 20px;
-  margin: 0 20px 20px;
-}
-
-.staff-panel h3 {
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+/* Unavailable fallback text */
+.unavailable {
   color: #6b7280;
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e5e7eb;
+  font-style: italic;
 }
 
-/* Counter controls */
-.counter-controls button {
-  width: 48%;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  margin: 2px;
-  transition: all 0.2s ease;
+/* Staff header */
+.staff-header {
+  text-align: center;
+  margin-bottom: 24px;
 }
 
-.counter-controls .btn-primary {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  color: #ffffff;
+.staff-header h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 4px;
 }
 
-.counter-controls .btn-secondary {
-  background: #f1f5f9;
-  color: #374151;
-  border: 1px solid #e2e8f0;
+.staff-header p {
+  font-size: 0.8rem;
+  color: #6b7280;
 }
 
-.counter-controls .btn-primary:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.counter-controls .btn-secondary:hover {
-  background: #e2e8f0;
-}
-
-/* Seating buttons */
-.seating-controls button {
-  padding: 10px 16px;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  margin: 4px 2px;
-  transition: all 0.2s ease;
-}
-
-.seating-controls .btn-busy {
-  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
-  color: #ffffff;
-}
-
-.seating-controls .btn-not-busy {
-  background: #10b981;
-  color: #ffffff;
-}
-
-.seating-controls .btn-busy:hover:not(:disabled) {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-.seating-controls .btn-not-busy:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
-
-/* Wait info */
-.wait-info .wait-summary {
+/* Staff menu row */
+.menu-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 12px;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f3f4f6;
 }
 
-.wait-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+.menu-row:last-child {
+  border-bottom: none;
 }
 
-.wait-val {
-  font-size: 0.85rem;
+.menu-row .item-name {
+  font-size: 0.9rem;
   font-weight: 600;
-  padding: 6px 12px;
-  border-radius: 12px;
+  color: #1f2937;
+  flex: 1;
 }
 
-.wait-val.fresh { background: #d1f7dd; color: #059669; }
-.wait-val.stale { background: #f3f4f6; color: #6b7280; }
-.wait-val.closed { background: #fee2e2; color: #991b1c; }
+.menu-row .select-status {
+  width: 150px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+.menu-row .cell {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.menu-row .update-time {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
 
 /* Alerts */
 .alert {
